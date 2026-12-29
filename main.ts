@@ -42,6 +42,18 @@ if (!Array.isArray(posts) || posts.length === 0 || !posts.every((p) => typeof p 
   process.exit(1);
 }
 
+// Each address must be a real X status address, so a typo or a link to
+// someone else's post is refused here instead of at grading time.
+const statusAddress = /^https:\/\/(www\.|mobile\.)?(x|twitter)\.com\/[^/]+\/status\/\d+$/;
+const bad = posts.filter((p) => !statusAddress.test(p));
+if (bad.length > 0) {
+  console.error(`boost-x-daily: not an X status address: ${bad.join(", ")}`);
+  process.exit(1);
+}
+
 mkdirSync(outputDir, { recursive: true });
 writeFileSync(targetPath, raw);
+for (const post of posts) {
+  console.log(`boost-x-daily: handing in ${post}`);
+}
 console.log(`boost-x-daily: handed in ${posts.length} post(s) from @bot4iiii to ${targetPath}`);
